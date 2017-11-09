@@ -7,7 +7,7 @@ cd OPNFV
 ```
 ## 2a) Download weaponized image
 
-##OR
+## OR
 
 ## 2b) Create weaponized image manually
 
