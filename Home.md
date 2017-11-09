@@ -5,8 +5,11 @@
 git clone https://github.com/netronome-support/OPNFV.git
 cd OPNFV
 ```
+## 2a) Download weaponized image
 
-## 2) Create weaponized image
+##OR
+
+## 2b) Create weaponized image manually
 
 * Install virtualization dependencies
 ```
@@ -19,6 +22,7 @@ cd OPNFV
 ./1_create_netronome_image.sh
 ```
 ```
+
 #!/bin/bash
 
 script_dir="$(dirname $(readlink -f $0))"
