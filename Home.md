@@ -5,81 +5,28 @@
 git clone https://github.com/netronome-support/OPNFV.git
 cd OPNFV
 ```
-## 2a) Download weaponized image
 
-## OR
-
-## 2b) Create weaponized image manually
-
-* Install virtualization dependencies
-```
-./0_install_virtualization_deps.sh
-```
-* Create an image which contains dpdk-apps
-
->NOTE: Individual scripts directory: create_image
-```
-./1_create_netronome_image.sh
-```
-```
-
-#!/bin/bash
-
-script_dir="$(dirname $(readlink -f $0))"
-IVG_dir="$(echo $script_dir | sed 's/\(IVG\).*/\1/g')"
-$IVG_dir/helper_scripts/y_vm_shutdown.sh
-IVG_folder/helper_scripts/vm_shutdown_all.sh
-$script_dir/0_download_cloud_image.sh
-if [ $? == 1 ]
-then exit 1
-fi
-#Download Ubuntu 16 cloud image
-$script_dir/1_cloud_init.sh 
-
-#Create Guest machine with this image
-$script_dir/2_install_vm.sh
-
-#Copy installation scripts to Guest
-$script_dir/3_copy_vm_scripts.sh
-
-#Install dpdk apps on Guest
-$script_dir/4_run_vm_scripts.sh
-
-#Copy created image to scripts directory
-mv /var/lib/libvirt/images/ubuntu-16.04-server-cloudimg-amd64-disk1.img $script_dir/../uc_netronome/netronome_perf.img 
-```
-
-## 3) Copy the newly created image(netronome_perf.img) and UC scripts to the Undercloud
+## 2) Copy the UC scripts to the Undercloud
 
 ```
-./2_copy_files.sh
-```
-```
-#!/bin/bash
-
-ip=`virsh net-dhcp-leases default | awk '/undercloud/ {print $5}' | cut -d"/" -f1`
-echo "Copying uc_netronome to $ip:/home/stack/"
-
-script_dir="$(dirname $(readlink -f $0))"
-
-scp -r $script_dir/uc_netronome stack@$ip:/home/stack/
+./0_copy_files.sh
 ```
 
-## 4) Log into Undercloud and browse to script directory
+## 3) Navigate to UC scripts
+
 ```
-./3_login_undercloud.sh
+./login_undercloud.sh
+
 cd uc_netronome
-```
-You will find the weaponized image along with some uc scripts here:
-```
-# ls
+ls
 
-0_create_key.sh    2_create_flavor.sh    4_attach_floating_ip.sh    6_create_vm_ssh_script.sh
-1_import_image.sh  3_create_opnfv_vm.sh  5_create_uc_ssh_script.sh  netronome_perf.img
+0_create_key.sh              4_attach_floating_ip.sh    extra_delete_all_demo_ports.sh  ys_import_dpdk_image.sh
+1_import_netroperf_image.sh  5_create_uc_ssh_script.sh  extra_delete_all_instances.sh
+2_create_flavor.sh           6_create_vm_ssh_script.sh  extra_determine_numa.sh
+3_create_opnfv_vm.sh         7_generate_pktgen_cmds.sh  ys_create_dpdk_flavor.sh
+
 ```
-
-
-## 5) Create key pair
+## 4) Create key pair
 ```
 ./0_create_key.sh
 
@@ -88,8 +35,10 @@ You will find the weaponized image along with some uc scripts here:
 +--------+-------------------------------------------------+
 | markey | 11:b6:6f:06:6a:c1:90:e6:a1:eb:91:ed:ce:dc:cd:1f |
 +--------+-------------------------------------------------+
-
-
+```
+## 5) Download Netronome Performance Image
+```
+./extra_download_image
 ```
 
 ## 6) Import image into OPNFV
